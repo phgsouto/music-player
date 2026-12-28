@@ -1,9 +1,14 @@
 #include <stdio.h>
 #include <libgen.h>
+#include <stdbool.h>
 #include "utils.h"
 
 #define MINIAUDIO_IMPLEMENTATION
 #include "miniaudio.h"
+
+#define MP3_ID3_TAGS_IMPLEMENTATION
+#include "mp3_id3_tags.h"
+
 
 int play(char *fname);
 
@@ -23,6 +28,14 @@ int main(int argc, char **argv) {
 }
 
 int play(char *fname) {
+
+	mp3_id3_tags tags;
+	bool file_have_tags = false;
+	if (mp3_id3_has_tags(fname)) {
+		mp3_id3_read_tags(fname, &tags);
+		file_have_tags = true;
+	}
+
     ma_engine engine;
     ma_sound sound;
 
@@ -35,7 +48,12 @@ int play(char *fname) {
         print_message(1, "Could not load song from file (ma_sound_init_from_file)");
         return -1;
     }
-    printf("playing: %s\n", basename(fname));
+
+    if (file_have_tags) {
+    	printf("Playing: %s from %s\n", tags.title, tags.artist);	
+    } else {
+    	printf("playing: %s \n", basename(fname));
+	}
     ma_sound_start(&sound);
 
     float sound_length_seconds = 0.0f;
@@ -53,7 +71,7 @@ int play(char *fname) {
         char total_time[9] = {0};
         seconds_to_timestamp((int)sound_length_seconds, total_time);
 
-        printf("\r%s / %s", curr_time, total_time);
+        printf(BRED"\r%s / %s"CRESET, curr_time, total_time);
         fflush(stdout);
         sleep(1);
     }
