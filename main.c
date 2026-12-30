@@ -50,9 +50,9 @@ int play(char *fname) {
     }
 
     if (file_have_tags) {
-    	printf("Playing: %s from %s\n", tags.title, tags.artist);	
+    	printf("Playing: %s from %s ", tags.title, tags.artist);
     } else {
-    	printf("playing: %s \n", basename(fname));
+    	printf("playing: %s ", basename(fname));
 	}
     ma_sound_start(&sound);
 
@@ -71,7 +71,7 @@ int play(char *fname) {
         char total_time[9] = {0};
         seconds_to_timestamp((int)sound_length_seconds, total_time);
 
-        printf(BRED"\r%s / %s"CRESET, curr_time, total_time);
+        printf(BRED"[%s / %s]"CRESET"\033[15D\033[?25l", curr_time, total_time);
         fflush(stdout);
         sleep(1);
     }
